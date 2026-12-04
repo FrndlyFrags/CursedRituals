@@ -19,9 +19,68 @@ public class RitualManager {
     private BukkitRunnable lightningTask;
     private BukkitRunnable dayNightTask;
     private boolean dayNightActive = false;
+    private boolean randomTimerActive = false;
+    private BukkitRunnable randomTimerTask;
 
     public RitualManager(CursedRitualsPlugin plugin) {
         this.plugin = plugin;
+    }
+
+    public boolean isRandomTimerActive() {
+        return randomTimerActive;
+    }
+
+    public void startRandomTimer() {
+        if (randomTimerActive) return;
+        randomTimerActive = true;
+        scheduleNextRandomRitual();
+    }
+
+    public void stopRandomTimer() {
+        randomTimerActive = false;
+        if (randomTimerTask != null) {
+            randomTimerTask.cancel();
+            randomTimerTask = null;
+        }
+    }
+
+    private void scheduleNextRandomRitual() {
+        if (!randomTimerActive) return;
+        if (randomTimerTask != null) {
+            randomTimerTask.cancel();
+        }
+
+        int min = plugin.getConfigManager().getRandomTimerMinDelay();
+        int max = plugin.getConfigManager().getRandomTimerMaxDelay();
+        int delayMinutes = min + (int) (Math.random() * ((max - min) + 1));
+        long delayTicks = delayMinutes * 60L * 20L;
+
+        randomTimerTask = new BukkitRunnable() {
+            @Override
+            public void run() {
+                if (!randomTimerActive) return;
+                if (isActive()) {
+                    // If a ritual is already running (e.g. started manually),
+                    // wait and try again in 1 minute.
+                    new BukkitRunnable() {
+                        @Override public void run() { scheduleNextRandomRitual(); }
+                    }.runTaskLater(plugin, 1200L);
+                    return;
+                }
+                if (plugin.getItemPoolManager().isEmpty()) {
+                    // Pool is empty, wait and try again in 5 minutes
+                    new BukkitRunnable() {
+                        @Override public void run() { scheduleNextRandomRitual(); }
+                    }.runTaskLater(plugin, 6000L);
+                    return;
+                }
+
+                // Start the ritual (same countdown as the command)
+                startRitual();
+            }
+        };
+        randomTimerTask.runTaskLater(plugin, delayTicks);
+        plugin.getLogger().info("Next random ritual scheduled in " + delayMinutes + " minutes.");
     }
 
     public boolean isActive() {
@@ -221,6 +280,10 @@ public class RitualManager {
             plugin.getAnnouncementManager().announceComplete(activeRitual);
         }
 
+        if (randomTimerActive) {
+            scheduleNextRandomRitual();
+        }
+
         if (plugin.getConfigManager().isSoundsEnabled()) {
             plugin.getEffectsManager().playCompletionSound(activeRitual.getCenterLocation());
         }
@@ -263,6 +326,10 @@ public class RitualManager {
             plugin.getAnnouncementManager().announceCancel(activeRitual);
         }
 
+        if (randomTimerActive) {
+            scheduleNextRandomRitual();
+        }
+
         if (plugin.getConfigManager().isSoundsEnabled()) {
             plugin.getEffectsManager().playCancellationSound(activeRitual.getCenterLocation());
         }
@@ -294,6 +361,7 @@ public class RitualManager {
         if (effectsTask != null) { effectsTask.cancel(); effectsTask = null; }
         if (lightningTask != null) { lightningTask.cancel(); lightningTask = null; }
         if (dayNightTask != null) { dayNightTask.cancel(); dayNightTask = null; }
+        if (randomTimerTask != null) { randomTimerTask.cancel(); randomTimerTask = null; }
         dayNightActive = false;
         activeRitual = null;
     }

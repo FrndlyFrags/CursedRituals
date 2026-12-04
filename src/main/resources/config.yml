@@ -197,6 +197,17 @@ messages:
     - "&8◈ &c☠ &7RITUAL &cCANCELLED &8☠ &7◈"
     - "&8◈ &7The ritual has been silenced..."
 
+# ───────────────────────────────────────────────────────────────
+# RANDOM TIMER (auto-start rituals at random intervals)
+# ───────────────────────────────────────────────────────────────
+random-timer:
+  # Enabled by default on plugin start (admins can toggle with /ritual random start|stop)
+  enabled: false
+  # Minimum wait time between rituals, in minutes
+  min-delay-minutes: 30
+  # Maximum wait time between rituals, in minutes
+  max-delay-minutes: 120
+
 # =============================================
 # OBSIDIAN CAGE SETTINGS (Final Ritual Barrier)
 # =============================================

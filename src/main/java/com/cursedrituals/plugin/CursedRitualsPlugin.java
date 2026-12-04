@@ -51,6 +51,10 @@ public class CursedRitualsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new ProtectionListener(this), this);
         getServer().getPluginManager().registerEvents(ritualItemGUI, this);
 
+        if (configManager.isRandomTimerEnabled()) {
+            ritualManager.startRandomTimer();
+        }
+
         getLogger().info("☠ Item Rituals has been enabled.");
     }
 

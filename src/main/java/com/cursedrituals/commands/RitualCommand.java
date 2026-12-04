@@ -111,6 +111,32 @@ public class RitualCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage("§c☠ Ritual Location: §f" + loc.getWorld().getName() + " @ " +
                         loc.getBlockX() + ", " + loc.getBlockY() + ", " + loc.getBlockZ());
             }
+            case "random" -> {
+                if (!checkPerm(sender, "ritual.random")) return true;
+                if (args.length < 2) {
+                    sender.sendMessage(plugin.getConfigManager().getPrefix() + "Usage: /ritual random <start|stop>");
+                    return true;
+                }
+                switch (args[1].toLowerCase()) {
+                    case "start" -> {
+                        if (plugin.getRitualManager().isRandomTimerActive()) {
+                            sender.sendMessage(plugin.getConfigManager().getPrefix() + "§cRandom ritual timer is already enabled.");
+                        } else {
+                            plugin.getRitualManager().startRandomTimer();
+                            sender.sendMessage(plugin.getConfigManager().getPrefix() + "§aRandom ritual timer enabled.");
+                        }
+                    }
+                    case "stop" -> {
+                        if (!plugin.getRitualManager().isRandomTimerActive()) {
+                            sender.sendMessage(plugin.getConfigManager().getPrefix() + "§cRandom ritual timer is not enabled.");
+                        } else {
+                            plugin.getRitualManager().stopRandomTimer();
+                            sender.sendMessage(plugin.getConfigManager().getPrefix() + "§cRandom ritual timer disabled.");
+                        }
+                    }
+                    default -> sender.sendMessage(plugin.getConfigManager().getPrefix() + "Usage: /ritual random <start|stop>");
+                }
+            }
             case "reload" -> {
                 if (!checkPerm(sender, "ritual.reload")) return true;
                 plugin.reload();
@@ -138,12 +164,14 @@ public class RitualCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage("§7/ritual stop §8- Cancel active ritual");
         sender.sendMessage("§7/ritual status §8- Show ritual info");
         sender.sendMessage("§7/ritual locate §8- Show ritual coords");
+        sender.sendMessage("§7/ritual random start/stop §8- Enable/disable random ritual timer");
         sender.sendMessage("§7/ritual reload §8- Reload config");
         sender.sendMessage("§8§m-------------------");
     }
 
     @Override public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (args.length == 1) return Arrays.asList("gui","start","stop","status","locate","reload","help");
+        if (args.length == 1) return Arrays.asList("gui","start","stop","random","status","locate","reload","help");
+        if (args.length == 2 && "random".equalsIgnoreCase(args[0])) return Arrays.asList("start","stop");
         return List.of();
     }
 }

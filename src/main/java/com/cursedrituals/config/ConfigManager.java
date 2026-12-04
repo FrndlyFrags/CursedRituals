@@ -127,6 +127,11 @@ public class ConfigManager {
     private int poolSlotsStart;
     private int poolSlotsEnd;
 
+    // Random Timer
+    private boolean randomTimerEnabled;
+    private int randomTimerMinDelay;
+    private int randomTimerMaxDelay;
+
     public ConfigManager(CursedRitualsPlugin plugin) {
         this.plugin = plugin;
         reload();
@@ -238,6 +243,10 @@ public class ConfigManager {
         fillerName = config.getString("gui.filler-name", " ");
         poolSlotsStart = config.getInt("gui.pool-slots.start", 0);
         poolSlotsEnd = config.getInt("gui.pool-slots.end", 44);
+
+        randomTimerEnabled = config.getBoolean("random-timer.enabled", false);
+        randomTimerMinDelay = config.getInt("random-timer.min-delay-minutes", 30);
+        randomTimerMaxDelay = config.getInt("random-timer.max-delay-minutes", 120);
     }
 
     private SoundData loadSoundData(String path) {
@@ -340,6 +349,10 @@ public class ConfigManager {
     public String getFillerName() { return color(fillerName); }
     public int getPoolSlotsStart() { return poolSlotsStart; }
     public int getPoolSlotsEnd() { return poolSlotsEnd; }
+
+    public boolean isRandomTimerEnabled() { return randomTimerEnabled; }
+    public int getRandomTimerMinDelay() { return randomTimerMinDelay; }
+    public int getRandomTimerMaxDelay() { return randomTimerMaxDelay; }
 
         // Getters for Obsidian Cage
     public boolean isObsidianCageEnabled() { return obsidianCageEnabled; }
