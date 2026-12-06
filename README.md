@@ -11,9 +11,11 @@ A Minecraft Bukkit/Paper plugin that adds mystical ritual events to your server.
 
 ## 💎 Features
 - **Ritual System**: Start rituals with items from a configurable pool.
+- **Start Countdown**: Rituals begin after a 10-second broadcast countdown, with the ritual location searched and its chunk preloaded in the background to avoid lag spikes.
+- **Random Ritual Timer**: Automatically start rituals at random intervals (`/ritual random start|stop`), configurable min/max wait in minutes and enabled on plugin start via `random-timer.enabled`.
 - **Dynamic BossBar**: Track remaining time and ritual details in real-time.
 - **Atmospheric Effects**: Immersive particles and sounds.
-- **Obsidian Cage**: A sealed 30x30 magical barrier that auto-repairs.
+- **Obsidian Cage**: A sealed magical barrier that places all blocks at once when it forms and auto-repairs; removed the same gradual way as before.
 - **Item Protection**: Prevent item theft, destruction, or despawning.
 - **Location Randomization**: Automated safe-zone detection.
 
@@ -52,16 +54,20 @@ Edit `plugins/CursedRituals/config.yml` to customize:
 - **Ritual Core**: Duration, radius, phase intervals.
 - **Obsidian Cage**: Enabled state, size, warning time, material.
 - **Atmosphere**: Particles and ambient sounds.
+- **Random Timer**: `random-timer.enabled`, min/max delay between auto rituals (minutes).
 - **Protection**: Pickup, hopper, explosion, fire, and despawn prevention.
 
 ## 📜 Commands
 | Command | Description |
 | :--- | :--- |
-| `/ritual` | Open the ritual item management GUI |
-| `/ritual start` | Manually start a ritual |
+| `/ritual` | Show help |
+| `/ritual gui` | Open the ritual item management GUI (start button runs the countdown too) |
+| `/ritual start` | Manually start a ritual (10-second countdown) |
 | `/ritual stop` | Stop the current ritual |
+| `/ritual status` | Check location, phase and remaining time |
+| `/ritual locate` | Show the active ritual's coordinates |
+| `/ritual random start` / `/ritual random stop` | Enable/disable the random ritual timer |
 | `/ritual reload` | Reload the plugin configuration |
-| `//ritual status` | Check Location, Phase and Dimension |
 
 ## 🏗️ Building from Source
 Requires Maven and Java 17+:
