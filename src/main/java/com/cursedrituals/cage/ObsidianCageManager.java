@@ -105,24 +105,13 @@ public class ObsidianCageManager {
         if (mat == null) mat = Material.OBSIDIAN;
         final Material m = mat;
 
-        gradualCageTask = new BukkitRunnable() {
-            private final Iterator<Location> it = cageBlocks.iterator();
-
-            @Override
-            public void run() {
-                int perTick = plugin.getConfigManager().getObsidianCageBlocksPerTick();
-                for (int i = 0; i < perTick && it.hasNext(); i++) {
-                    Location loc = it.next();
-                    Block b = loc.getBlock();
-                    originalBlocks.put(loc.clone(), b.getBlockData().clone());
-                    b.setType(m);
-                }
-                if (!it.hasNext()) {
-                    cancel();
-                    startPeriodicRepair(ritual, m);
-                }
-            }
-        }.runTaskTimer(plugin, 0L, 1L);
+        // Spawn instantly: place all cage blocks in one go
+        for (Location loc : cageBlocks) {
+            Block b = loc.getBlock();
+            originalBlocks.put(loc.clone(), b.getBlockData().clone());
+            b.setType(m);
+        }
+        startPeriodicRepair(ritual, m);
     }
 
     private void startPeriodicRepair(Ritual ritual, Material m) {

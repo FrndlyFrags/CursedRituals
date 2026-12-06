@@ -1,6 +1,5 @@
 package com.cursedrituals.commands;
 
-import com.cursedrituals.location.LocationFinder.LocationSearchSession;
 import com.cursedrituals.plugin.CursedRitualsPlugin;
 import com.cursedrituals.ritual.Ritual;
 import org.bukkit.Location;
@@ -35,43 +34,8 @@ public class RitualCommand implements CommandExecutor, TabCompleter {
                     return true;
                 }
 
-                // Prepare location search session
-                final LocationSearchSession session = plugin.getLocationFinder().startSearch();
-                final java.util.concurrent.atomic.AtomicReference<Location> foundLoc = new java.util.concurrent.atomic.AtomicReference<>();
-
                 sender.sendMessage(plugin.getConfigManager().getPrefix() + "§eRitual starting in §c10 §eseconds...");
-                new org.bukkit.scheduler.BukkitRunnable() {
-                    int countdown = 10;
-                    @Override public void run() {
-                        // Spread the search over the countdown to avoid lag
-                        if (plugin.getConfigManager().isRandomLocation() && foundLoc.get() == null) {
-                            foundLoc.set(session.findNext(5)); // Find 5 candidates per second
-                        } else if (foundLoc.get() == null) {
-                            foundLoc.set(plugin.getServer().getWorlds().get(0).getSpawnLocation());
-                        }
-
-                        if (countdown > 0) {
-                            String msg;
-                            if (countdown <= 3) {
-                                msg = plugin.getConfigManager().getPrefix() + "§c§l" + countdown + "...";
-                            } else {
-                                msg = plugin.getConfigManager().getPrefix() + "§e☠ Ritual begins in §c" + countdown + " §eseconds!";
-                            }
-                            plugin.getServer().broadcastMessage(msg);
-                            countdown--;
-                        } else {
-                            cancel();
-                            if (!plugin.getRitualManager().isActive()) {
-                                Location loc = foundLoc.get();
-                                if (loc == null) loc = plugin.getServer().getWorlds().get(0).getSpawnLocation();
-
-                                if (!plugin.getRitualManager().startRitual(plugin.getItemPoolManager().selectItem(), loc)) {
-                                    plugin.getServer().broadcastMessage(plugin.getConfigManager().getPrefix() + plugin.getConfigManager().getPoolEmpty());
-                                }
-                            }
-                        }
-                    }
-                }.runTaskTimer(plugin, 0L, 20L);
+                plugin.getRitualManager().startRitualWithCountdown();
             }
             case "stop" -> {
                 if (!checkPerm(sender, "ritual.stop")) return true;

@@ -16,6 +16,7 @@ permissions:
       ritual.status: true
       ritual.locate: true
       ritual.reload: true
+      ritual.random: true
       ritual.help: true
   ritual.gui:
     description: Open the Ritual Item GUI
@@ -37,6 +38,9 @@ permissions:
     default: op
   ritual.help:
     description: View ritual help
+    default: op
+  ritual.random:
+    description: Enable/disable random ritual timer
     default: op
 
 commands:

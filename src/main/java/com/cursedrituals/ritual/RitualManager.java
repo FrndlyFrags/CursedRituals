@@ -94,21 +94,60 @@ public class RitualManager {
     public boolean startRitual() {
         if (isActive()) return false;
         if (plugin.getItemPoolManager().isEmpty()) return false;
+        startRitualWithCountdown();
+        return true;
+    }
 
-        ItemStack selectedItem = plugin.getItemPoolManager().selectItem();
-        if (selectedItem == null) return false;
+    /**
+     * Starts a ritual after a 10-second chat countdown, so players have a moment
+     * to hear it coming. Used by /ritual start, the GUI start button and the
+     * random ritual timer.
+     */
+    public void startRitualWithCountdown() {
+        // Spread the location search over the countdown to avoid lag spikes
+        final LocationFinder.LocationSearchSession session = plugin.getLocationFinder().startSearch();
+        final java.util.concurrent.atomic.AtomicReference<Location> foundLoc = new java.util.concurrent.atomic.AtomicReference<>();
 
-        Location location;
-        if (plugin.getConfigManager().isRandomLocation()) {
-            LocationFinder.LocationSearchSession session = plugin.getLocationFinder().startSearch();
-            location = session.findNext(plugin.getConfigManager().getMaxAttempts());
-        } else {
-            location = plugin.getServer().getWorlds().get(0).getSpawnLocation();
-        }
+        new BukkitRunnable() {
+            int countdown = 10;
+            boolean preloaded = false;
+            @Override public void run() {
+                if (foundLoc.get() == null) {
+                    if (plugin.getConfigManager().isRandomLocation()) {
+                        foundLoc.set(session.findNext(5)); // Find 5 candidates per second
+                    } else {
+                        foundLoc.set(plugin.getServer().getWorlds().get(0).getSpawnLocation());
+                    }
+                }
 
-        if (location == null) return false;
+                // Preload the ritual chunk async during the countdown so the force-load
+                // at start doesn't cause a lag spike on the transition tick
+                if (!preloaded && foundLoc.get() != null && foundLoc.get().getWorld() != null) {
+                    preloaded = true;
+                    Location loc = foundLoc.get();
+                    plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () ->
+                        loc.getChunk().load(true));
+                }
 
-        return startRitual(selectedItem, location);
+                if (countdown > 0) {
+                    String msg;
+                    if (countdown <= 3) {
+                        msg = plugin.getConfigManager().getPrefix() + "§c§l" + countdown + "...";
+                    } else {
+                        msg = plugin.getConfigManager().getPrefix() + "§e☠ Ritual begins in §c" + countdown + " §eseconds!";
+                    }
+                    plugin.getServer().broadcastMessage(msg);
+                    countdown--;
+                } else {
+                    cancel();
+                    if (!isActive() && !plugin.getItemPoolManager().isEmpty()) {
+                        Location loc = foundLoc.get();
+                        if (loc == null) loc = plugin.getServer().getWorlds().get(0).getSpawnLocation();
+                        startRitual(plugin.getItemPoolManager().selectItem(), loc);
+                    }
+                }
+            }
+        }.runTaskTimer(plugin, 0L, 20L);
     }
 
     public boolean startRitual(ItemStack selectedItem, Location location) {
